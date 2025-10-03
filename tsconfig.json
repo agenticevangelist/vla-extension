@@ -13,7 +13,9 @@
 			"*": ["*"],
 		},
 		"strict": false,   /* enable all strict type-checking options */
-		"jsx": "react-jsx",
+		"jsx": "react",
+		"esModuleInterop": true,
+		"allowSyntheticDefaultImports": true,
 		"noUnusedParameters": false,  /* Report errors on unused parameters. */
 		"noEmitHelpers": true,
 		"importHelpers": true,

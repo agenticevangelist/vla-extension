@@ -1,4 +1,4 @@
-const LEFT_PANEL_WEBVIEW_ID = 'left-panel-webview';
+const LEFT_PANEL_WEBVIEW_ID = 'vibe-learning-panel';
 
 const ELEMENT_IDS = {
     TRIGGER_MESSAGE_BUTTON: 'trigger-show-message-button'

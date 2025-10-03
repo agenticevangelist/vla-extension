@@ -1,12 +1,14 @@
-import { WebviewViewProvider, WebviewView, Webview, Uri, EventEmitter, window } from "vscode";
+import { WebviewViewProvider, WebviewView, Webview, Uri, EventEmitter, window, ExtensionContext } from "vscode";
 import { Utils } from "utils";
 import LeftPanel from 'components/LeftPanel';
 import * as ReactDOMServer from "react-dom/server";
+import { UserProgress } from '../types/lesson';
+import * as React from 'react';
 
 export class LeftPanelWebview implements WebviewViewProvider {
 	constructor(
 		private readonly extensionPath: Uri,
-		private data: any,
+		private readonly context: ExtensionContext,
 		private _view: any = null
 	) { }
 	private onDidChangeTreeData: EventEmitter<any | undefined | null | void> = new EventEmitter<any | undefined | null | void>();
@@ -14,6 +16,20 @@ export class LeftPanelWebview implements WebviewViewProvider {
 	refresh(context: any): void {
 		this.onDidChangeTreeData.fire(null);
 		this._view.webview.html = this._getHtmlForWebview(this._view?.webview);
+	}
+
+	private getUserProgress(): UserProgress {
+		const defaultProgress: UserProgress = {
+			currentLessonId: null,
+			currentStepIndex: 0,
+			completedLessons: [],
+			lessonProgress: {}
+		};
+		return this.context.globalState.get('vibelearning.userProgress', defaultProgress);
+	}
+
+	private async saveUserProgress(progress: UserProgress): Promise<void> {
+		await this.context.globalState.update('vibelearning.userProgress', progress);
 	}
 
 	//called when a view first becomes visible
@@ -28,15 +44,73 @@ export class LeftPanelWebview implements WebviewViewProvider {
 	}
 
 	private activateMessageListener() {
-		this._view.webview.onDidReceiveMessage((message) => {
+		this._view.webview.onDidReceiveMessage(async (message) => {
 			switch (message.action) {
 				case 'SHOW_WARNING_LOG':
 					window.showWarningMessage(message.data.message);
+					break;
+				case 'START_LESSON':
+					await this.handleStartLesson(message.data.lessonId);
+					break;
+				case 'UPDATE_PROGRESS':
+					await this.handleUpdateProgress(message.data.lessonId, message.data.stepIndex);
+					break;
+				case 'COMPLETE_LESSON':
+					await this.handleCompleteLesson(message.data.lessonId);
+					break;
+				case 'CONTINUE_LESSON':
+					window.showInformationMessage('Continuing your lesson...');
 					break;
 				default:
 					break;
 			}
 		});
+	}
+
+	private async handleStartLesson(lessonId: string): Promise<void> {
+		const progress = this.getUserProgress();
+		progress.currentLessonId = lessonId;
+		progress.currentStepIndex = 0;
+		
+		if (!progress.lessonProgress[lessonId]) {
+			progress.lessonProgress[lessonId] = {
+				completedSteps: 0,
+				totalSteps: 5, // You can get this from LESSONS data
+				lastAccessedDate: new Date().toISOString()
+			};
+		}
+		
+		await this.saveUserProgress(progress);
+		window.showInformationMessage(`Started lesson: ${lessonId}`);
+	}
+
+	private async handleUpdateProgress(lessonId: string, stepIndex: number): Promise<void> {
+		const progress = this.getUserProgress();
+		progress.currentStepIndex = stepIndex;
+		
+		if (progress.lessonProgress[lessonId]) {
+			progress.lessonProgress[lessonId].completedSteps = stepIndex + 1;
+			progress.lessonProgress[lessonId].lastAccessedDate = new Date().toISOString();
+		}
+		
+		await this.saveUserProgress(progress);
+	}
+
+	private async handleCompleteLesson(lessonId: string): Promise<void> {
+		const progress = this.getUserProgress();
+		
+		if (!progress.completedLessons.includes(lessonId)) {
+			progress.completedLessons.push(lessonId);
+		}
+		
+		progress.currentLessonId = null;
+		progress.currentStepIndex = 0;
+		
+		await this.saveUserProgress(progress);
+		window.showInformationMessage('🎉 Congratulations! Lesson completed!');
+		
+		// Refresh the view to show welcome screen
+		this.refresh(null);
 	}
 
 	private _getHtmlForWebview(webview: Webview) {
@@ -61,6 +135,9 @@ export class LeftPanelWebview implements WebviewViewProvider {
 		// Use a nonce to only allow a specific script to be run.
 		const nonce = Utils.getNonce();
 
+		// Get user progress
+		const userProgress = this.getUserProgress();
+
 		return `<html>
                 <head>
                     <meta charSet="utf-8"/>
@@ -79,21 +156,9 @@ export class LeftPanelWebview implements WebviewViewProvider {
 
                 </head>
                 <body>
-
-				<div style="text-align:center;color: white;">
-					<div style="height: 20px;"></div>
-					<img src="https://cdn-icons-png.flaticon.com/128/7926/7926073.png"/ style="filter:  brightness(0) invert(1);width: 60px;height: 60px;">
-					<div style="height: 4px;"></div>
-					<h3 style="margin: 0px 0px;">Flutter Hyper Extension</h3>
-					<div><b>by DenyOcr</b></div>
-					<div style="height: 10px;"></div>
-					<a href="https://capekngoding.com" style="color: white;" target="_blank">https://capekngoding.com</a>
-					<div style="height: 10px;"></div>
-				</div>
-			
 				
                     ${ReactDOMServer.renderToString((
-			<LeftPanel message={"Tutorial for Left Panel Webview in VSCode extension"}></LeftPanel>
+			<LeftPanel userProgress={userProgress}></LeftPanel>
 		))
 			}
 					<script nonce="${nonce}" type="text/javascript" src="${constantUri}"></script>

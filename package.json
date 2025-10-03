@@ -1,43 +1,48 @@
 {
-  "name": "vscode-webview-extension-with-react",
-  "displayName": "vscode-webview-extension-with-react",
-  "description": "Example of create webview",
-  "publisher": "HuyQLuong",
-  "version": "0.0.2",
+  "name": "vibe-learning-extension",
+  "displayName": "Vibe Learning",
+  "description": "Interactive programming learning extension with progress tracking",
+  "publisher": "VibeLearning",
+  "version": "1.0.0",
   "engines": {
     "vscode": "^1.64.0"
   },
   "categories": [
+    "Education",
     "Other"
   ],
   "activationEvents": [
-    "onCommand:vscode-webview-extension-with-react.helloWorld",
-    "onView:left-panel-webview"
+    "onCommand:vibe-learning.startLesson",
+    "onView:vibe-learning-panel"
   ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
-        "command": "vscode-webview-extension-with-react.helloWorld",
-        "title": "Hello World"
+        "command": "vibe-learning.startLesson",
+        "title": "Vibe Learning: Start Lesson"
+      },
+      {
+        "command": "vibe-learning.continueLesson",
+        "title": "Vibe Learning: Continue Learning"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "webview",
-          "title": "Example for webview",
+          "id": "vibe-learning",
+          "title": "Vibe Learning",
           "icon": "./assets/extension-icon.png"
         }
       ]
     },
     "views": {
-      "webview": [
+      "vibe-learning": [
         {
           "type": "webview",
-          "id": "left-panel-webview",
-          "name": "Webview",
-          "icon": "src/assets/extension-icon.png"
+          "id": "vibe-learning-panel",
+          "name": "Learn Programming",
+          "icon": "./assets/extension-icon.png"
         }
       ]
     }

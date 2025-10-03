@@ -1,103 +1,196 @@
-# vscode-webview-extension-with-react README
+# Vibe Learning - Interactive Programming Learning Extension
 
-vscode-webview-extension-with-react is a repo to illustrate how to register a webview using react to side bar of vscode when developing vscode extension
-# 1. Create a webview to VScode extension side panel
+![Vibe Learning](./assets/extension-icon.png)
 
-- In `package.json` we need to register a view container to have a icon in side bar
+**Vibe Learning** is a VSCode extension that helps you learn programming interactively, right inside your code editor. Track your progress, continue where you left off, and master programming concepts one lesson at a time.
 
-        ```
-            "viewsContainers": {
-                "activitybar": [
-                    {
-                        "id": "webview",
-                        "title": "Example for webview",
-                        "icon": "./assets/extension-icon.png"
-                    }
-                ]
-            },
-            "views": {
-                "webview": [
-                    {
-                        "type": "left-panel-webviews",
-                        "id": "left-panel-webview",
-                        "name": "Webview",
-                        "icon": "src/assets/extension-icon.png"
-                    }
-                ]
-            }
-        ```
-- Create a webview provider `LeftPanelWebview` which is implemented from `WebviewViewProvider`
+## 🌟 Features
 
-    - Note that: 
-        - We can assign data from extension to this webview such as `extensionPath` when create `LeftPanelWebview` class
-        - `resolveWebviewView` will be the function calling first we open the webview
-        - `_getHtmlForWebview` will be the function to render the webview from react
-        - The script for the webview can be register in the `body` of webview
+### 📚 **Interactive Lessons**
+- Learn JavaScript, Python, React, and more
+- Step-by-step guided tutorials
+- Real code examples you can copy and practice
+- Clear explanations and practical tasks
 
-            ```
-            	<script nonce="${nonce}" type="text/javascript" src="${constantUri}"></script>
-				<script nonce="${nonce}" src="${scriptUri}"></script>
-            ```
+### 📊 **Progress Tracking**
+- Resume lessons exactly where you left off
+- Visual progress bars show your advancement
+- Track completed lessons and total learning time
+- Beautiful welcome screen with your learning stats
 
-        - For styling, let add CSS file to `link` tag
-            ```
-                <link href="${styleUri}" rel="stylesheet">
-            ```
-- Declare `LeftPanelWebview` class and register Webview in `extension.ts`
-    ```js
-        const leftPanelWebViewProvider = new LeftPanelWebview(context?.extensionUri, {});
-        let view = vscode.window.registerWebviewViewProvider(
-            EXTENSION_CONSTANT.LEFT_PANEL_WEBVIEW_ID,
-            leftPanelWebViewProvider,
-        );
-        context.subscriptions.push(view);
-    ```
+### 🎯 **Beginner to Advanced**
+- Lessons for all skill levels (Beginner, Intermediate, Advanced)
+- Difficulty indicators help you choose the right content
+- Structured learning path from basics to advanced topics
 
-- Then you will have a webview in side panel !!
+### 💡 **Beautiful UI**
+- Modern, clean interface that matches VSCode theme
+- Smooth animations and transitions
+- Responsive design that works in any panel size
 
-# 2. How to render react component in vscode and handle user action
+## 🚀 Getting Started
 
-- When calling Webview for the first time, `resolveWebviewView` will be called and expect to return the html file of the webview. We will use `ReactDOM.renderToString` to concat the react component into `body` tag of the html file. In that case, react component will be rendered.
+1. **Install the Extension**
+   - Open VSCode
+   - Go to Extensions (Cmd+Shift+X / Ctrl+Shift+X)
+   - Search for "Vibe Learning"
+   - Click Install
 
+2. **Open Vibe Learning Panel**
+   - Click on the Vibe Learning icon in the Activity Bar (left sidebar)
+   - Or use Command Palette (Cmd+Shift+P / Ctrl+Shift+P) and search "Vibe Learning: Start Lesson"
+
+3. **Start Learning**
+   - Browse available lessons
+   - Select a lesson to begin
+   - Follow the step-by-step instructions
+   - Complete tasks and practice coding
+
+## 📖 Available Lessons
+
+### JavaScript Fundamentals (Beginner - 30 min)
+Learn the basics of JavaScript including:
+- Variables and Data Types
+- Basic Operators
+- Functions
+- Arrays
+- Objects
+
+### Python Fundamentals (Beginner - 35 min)
+Master Python basics with:
+- Variables and Types
+- Lists and Tuples
+- Functions
+- Conditionals
+- Loops
+
+### React Components (Intermediate - 40 min)
+Build React applications with:
+- Functional Components
+- Props
+- useState Hook
+- useEffect Hook
+
+## 🎨 Screenshots
+
+### Welcome Screen
+The welcome screen greets you and shows your current learning progress with a visual progress bar.
+
+### Lesson Browser
+Browse all available lessons with categories, difficulty levels, and time estimates.
+
+### Interactive Lesson Viewer
+Follow step-by-step lessons with code examples, explanations, and practice tasks.
+
+## 🛠️ Development
+
+### Prerequisites
+- Node.js (v14 or higher)
+- VSCode (v1.64.0 or higher)
+
+### Setup
+```bash
+# Clone the repository
+git clone <repository-url>
+
+# Install dependencies
+npm install
+
+# Build the extension
+npm run webpack
+
+# Package the extension
+npm run package
 ```
-<body>
-    ${
-        
-        ReactDOMServer.renderToString((
-            <LeftPanel message={"Tutorial for Left Panel Webview in VSCode extension"}></LeftPanel>
-        ))
-    }
-    <script nonce="${nonce}" type="text/javascript" src="${constantUri}"></script>
-    <script nonce="${nonce}" src="${scriptUri}"></script>
-</body>
+
+### Project Structure
+```
+vla-extension/
+├── src/
+│   ├── components/          # React components
+│   │   ├── WelcomeScreen.tsx
+│   │   ├── LessonList.tsx
+│   │   ├── LessonViewer.tsx
+│   │   └── LeftPanel.tsx
+│   ├── data/
+│   │   └── lessons.ts       # Lesson content
+│   ├── types/
+│   │   └── lesson.ts        # TypeScript interfaces
+│   ├── providers/
+│   │   └── left-webview-provider.tsx
+│   ├── extension.ts         # Extension entry point
+│   └── constant.ts
+├── script/
+│   └── left-webview-provider.css  # Styling
+└── package.json
 ```
 
-- The weakness of this approach is the webview will only be a static html view. Because of this problem, we will need to embedded the script into html so that we can handle user action base on eventListener from DOM
+## 🎯 Commands
 
-- We can also handle user action in script and callback to our extension by using `vscode.postMessage` in script file and use `_view.webview.onDidReceiveMessage` to receive the message in webview components
-    ```
-    // Script file: Emit message
-    vscode.postMessage({ 
-                action: POST_MESSAGE_ACTION.SHOW_WARNING_LOG, 
-                data: {
-                    message: "You just clicked on the left panel webview button"
-            }});
-    ```
+- `Vibe Learning: Start Lesson` - Open the Vibe Learning panel
+- `Vibe Learning: Continue Learning` - Continue your last lesson
 
-    ```
-    this._view.webview.onDidReceiveMessage((message) => {
-                switch (message.action){
-                    case 'SHOW_WARNING_LOG':
-                        window.showWarningMessage(message.data.message);
-                        break;
-                    default:
-                        break;
-                }
-    });
-    ```
-- Using this way of communication between webview and extension, we also can create a message chanel between 2 separated webview in some complicated vscode extension
+## ⚙️ Configuration
 
+The extension automatically saves your progress using VSCode's global state. Your progress persists across sessions.
 
-Reference url: https://medium.com/@luongquochuy1995/create-a-vs-code-left-panel-web-view-extension-using-react-e765fd901f64
+## 🤝 Contributing
 
-**If you have any further question, feel free to contact luongquochuy1995@gmail.com**
+Contributions are welcome! Here are some ways you can contribute:
+
+1. **Add New Lessons**: Create lessons for new programming languages or topics
+2. **Improve Existing Content**: Enhance explanations or add more examples
+3. **Report Bugs**: Open an issue if you find any problems
+4. **Suggest Features**: Share ideas for new features
+
+## 📝 Adding Custom Lessons
+
+You can add your own lessons by editing `src/data/lessons.ts`:
+
+```typescript
+{
+    id: 'your-lesson-id',
+    title: 'Your Lesson Title',
+    description: 'Lesson description',
+    category: 'Category Name',
+    difficulty: 'beginner', // or 'intermediate', 'advanced'
+    duration: 30, // in minutes
+    totalSteps: 5,
+    steps: [
+        {
+            id: 'step-1',
+            title: 'Step Title',
+            content: 'Step explanation...',
+            codeExample: 'console.log("Hello World");',
+            language: 'javascript',
+            task: 'Practice task description',
+            completed: false
+        }
+        // ... more steps
+    ]
+}
+```
+
+## 🐛 Known Issues
+
+- None at the moment! Report issues on GitHub.
+
+## 📜 License
+
+This project is licensed under the MIT License.
+
+## 👨‍💻 Author
+
+**VibeLearning Team**
+
+## 🙏 Acknowledgments
+
+- Built with React and TypeScript
+- Inspired by interactive learning platforms
+- Designed for the VSCode community
+
+---
+
+**Happy Learning! 🚀**
+
+Start your programming journey today with Vibe Learning!
